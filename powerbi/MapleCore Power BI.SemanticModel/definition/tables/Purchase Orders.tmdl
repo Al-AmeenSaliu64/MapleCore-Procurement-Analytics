@@ -1,0 +1,142 @@
+table 'Purchase Orders'
+	lineageTag: c5ab7260-4047-4302-a897-11797cdcb8c3
+
+	column 'Purchase Order ID'
+		dataType: string
+		lineageTag: 1813310b-964b-4b7d-9aae-fea5bcd55122
+		summarizeBy: none
+		sourceColumn: PO_ID
+
+	column 'Supplier Key'
+		dataType: string
+		isHidden
+		lineageTag: 2b40988d-b374-46ae-8f7a-59baccc830be
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 74726cac-8a7c-40a7-b6b5-ad48e3f35988
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Delivery Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c8e02f8b-74ce-4121-a79e-0171e7d9530a
+		summarizeBy: none
+		sourceColumn: Delivery_Date
+
+		variation Variation
+			isDefault
+			relationship: 5e6b6192-9ccf-4127-88ed-b51dbd06012b
+			defaultHierarchy: LocalDateTable_5cfebcfc-96b4-4a1a-b3a2-6604643a0418.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Procurement Category'
+		dataType: string
+		lineageTag: d2be3225-3ec5-4318-9efa-7d016999881c
+		summarizeBy: none
+		sourceColumn: Item_Category
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: 253a9e41-6512-410d-a5b8-7882c1179062
+		summarizeBy: none
+		sourceColumn: Order_Status
+
+	column Quantity
+		dataType: int64
+		lineageTag: 191e7e30-2544-441a-a5f1-3cccc340293b
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: decimal
+		lineageTag: 71f54d90-d8e7-4bad-98d7-2bfcf949654a
+		summarizeBy: sum
+		sourceColumn: Unit_Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Negotiated Price'
+		dataType: decimal
+		lineageTag: 3b569a0f-dcd0-4561-bc60-65b048c4dc62
+		summarizeBy: sum
+		sourceColumn: Negotiated_Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Defective Units'
+		dataType: int64
+		lineageTag: a12801df-8a62-419b-9815-a936a1344bcb
+		summarizeBy: sum
+		sourceColumn: Defective_Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Compliance
+		dataType: string
+		lineageTag: 01ff6293-7836-4c99-ad5a-07965c742e98
+		summarizeBy: none
+		sourceColumn: Compliance
+
+	column 'Delivery Lead Time'
+		dataType: int64
+		lineageTag: 22e79c87-d4f9-43c4-bc08-bb9e02c7a5bb
+		summarizeBy: sum
+		sourceColumn: Delivery_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Original PO Value'
+		dataType: decimal
+		lineageTag: 7aac626a-5b2b-48a1-810c-96a2b80dd4ff
+		summarizeBy: sum
+		sourceColumn: Original_PO_Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Negotiated PO Value'
+		dataType: decimal
+		lineageTag: 465a223c-7e6a-44aa-b82b-8ca9f760adcc
+		summarizeBy: sum
+		sourceColumn: Negotiated_PO_Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Negotiated Savings'
+		dataType: decimal
+		lineageTag: 0a036d8f-dfc9-4d6c-871e-26a724732b1e
+		summarizeBy: sum
+		sourceColumn: Negotiated_Savings
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Savings Percentage'
+		dataType: double
+		lineageTag: abacf032-4364-4364-8c1a-b8723420b26c
+		summarizeBy: sum
+		sourceColumn: Savings_Percentage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Procurement = m
+		mode: import
+		source =
+				let
+				 Source = Csv.Document(File.Contents(DataFolder & "/MapleCore_Procurement_Cleaned.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				 Headers = Table.PromoteHeaders(Source),
+				 Nulls = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				 Typed = Table.TransformColumnTypes(Nulls,{{"PO_ID",type text},{"Supplier",type text},{"Order_Date",type date},{"Delivery_Date",type date},{"Item_Category",type text},{"Order_Status",type text},{"Quantity",Int64.Type},{"Unit_Price",Currency.Type},{"Negotiated_Price",Currency.Type},{"Defective_Units",Int64.Type},{"Compliance",type text},{"Delivery_Days",Int64.Type},{"Original_PO_Value",Currency.Type},{"Negotiated_PO_Value",Currency.Type},{"Negotiated_Savings",Currency.Type},{"Savings_Percentage",type number}},"en-US"),
+				 Rates = Table.TransformColumns(Typed,{{"Savings_Percentage",each _ / 100, Percentage.Type}})
+				in Rates
+
+	annotation PBI_ResultType = Table
+

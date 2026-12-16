@@ -1,0 +1,21 @@
+relationship c45484f5-f9dc-40ef-8f4b-1e411a52edc6
+	fromColumn: 'Purchase Orders'.'Order Date'
+	toColumn: Calendar.Date
+
+relationship f9e94470-dfb4-48f4-8fde-334634f87ab8
+	fromColumn: 'Purchase Orders'.'Supplier Key'
+	toColumn: Suppliers.'Supplier Key'
+
+relationship 36ca3a94-2641-446c-94ed-7fa7f33b65fd
+	fromColumn: 'Purchase Orders'.'Procurement Category'
+	toColumn: 'Procurement Categories'.'Procurement Category'
+
+relationship 1380d93c-e88b-4993-bbb7-16b9c2d85a53
+	fromColumn: 'Historical Supplier Assessment'.'Supplier Key'
+	toColumn: Suppliers.'Supplier Key'
+
+relationship 5e6b6192-9ccf-4127-88ed-b51dbd06012b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Purchase Orders'.'Delivery Date'
+	toColumn: LocalDateTable_5cfebcfc-96b4-4a1a-b3a2-6604643a0418.Date
+

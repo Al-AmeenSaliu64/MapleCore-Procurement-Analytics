@@ -1,0 +1,5 @@
+expression DataFolder = "REPLACE_WITH_ABSOLUTE_PATH_TO_MAPLECORE_DATA" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 87fba853-2954-44b8-94e3-c2c216dbab9f
+
+	annotation PBI_ResultType = Text
+

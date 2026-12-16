@@ -1,0 +1,20 @@
+table Suppliers
+	lineageTag: 9c9fd15b-aeab-4993-8b04-c0ed8c9154e0
+
+	column 'Supplier Key'
+		dataType: string
+		isHidden
+		lineageTag: e2441355-e201-41e3-b97d-546978ba0f92
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column Supplier
+		dataType: string
+		lineageTag: e397860a-2339-477d-af16-62e1012e64da
+		summarizeBy: none
+		sourceColumn: Name
+
+	partition Dim_Supplier = m
+		mode: import
+		source = Table.AddColumn(Table.Distinct(Table.SelectColumns(#"Purchase Orders",{"Supplier"})),"Name",each Text.Replace([Supplier],"_"," "),type text)
+

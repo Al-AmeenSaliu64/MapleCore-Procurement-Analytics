@@ -1,0 +1,62 @@
+table Calendar
+	lineageTag: d7158f55-bc1b-4af2-8c6f-20afabbd2942
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: a8441e1e-15a6-4e9f-9bf5-5f84e90291f5
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		lineageTag: 9fe569ee-d57d-4cf5-897d-1be486cc5cf7
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: bdd7319f-3050-456a-881c-3af492e6af0a
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		lineageTag: 5090d60a-1c80-4b73-b984-2b12145088db
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		dataType: int64
+		lineageTag: 5ea3d84b-8cb9-46ae-8139-eee83a0fb4ed
+		summarizeBy: none
+		sourceColumn: Month number
+
+	column 'Reporting Month'
+		dataType: string
+		lineageTag: f7c8cec2-f763-445c-be10-92c0ccfc1f40
+		summarizeBy: none
+		sourceColumn: Year-month
+		sortByColumn: 'Month Sort'
+
+	column 'Month Sort'
+		dataType: int64
+		lineageTag: 49706810-c402-4d57-ac64-19182788e724
+		summarizeBy: none
+		sourceColumn: Month sort
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				 First = Date.StartOfYear(List.Min(#"Purchase Orders"[Order_Date])),
+				 Last = Date.EndOfYear(List.Max(#"Purchase Orders"[Order_Date])),
+				 Dates = List.Dates(First,Duration.Days(Last-First)+1,#duration(1,0,0,0)),
+				 Rows = List.Transform(Dates,each {_,Date.Year(_),"Q"&Text.From(Date.QuarterOfYear(_)),Date.MonthName(_,"en-US"),Date.Month(_),Date.ToText(_,"MMM yyyy","en-US"),100*Date.Year(_)+Date.Month(_)})
+				in #table(type table [Date=date,Year=Int64.Type,Quarter=text,Month=text,#"Month number"=Int64.Type,#"Year-month"=text,#"Month sort"=Int64.Type],Rows)
+

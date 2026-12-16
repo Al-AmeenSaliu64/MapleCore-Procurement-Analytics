@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MapleCore Power BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "584b5f96-9905-4ace-a851-80bc8ea395ab"
+  }
+}

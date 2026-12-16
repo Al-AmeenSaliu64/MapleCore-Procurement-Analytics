@@ -1,0 +1,13 @@
+table 'Procurement Categories'
+	lineageTag: 332db81b-9c74-4878-834e-cfa1cd95baed
+
+	column 'Procurement Category'
+		dataType: string
+		lineageTag: 0c225be1-64f7-41a0-b218-bbae46c3a535
+		summarizeBy: none
+		sourceColumn: Item_Category
+
+	partition Dim_Category = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(#"Purchase Orders",{"Item_Category"}))
+

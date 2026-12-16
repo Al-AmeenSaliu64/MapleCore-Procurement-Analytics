@@ -1,0 +1,13 @@
+table 'Scoring Scenarios'
+	lineageTag: 141320ab-7d0b-4122-be5a-483f7140cc53
+
+	column Scenario
+		dataType: string
+		lineageTag: 78d9c27d-2687-4506-81f5-35051120807c
+		summarizeBy: none
+		sourceColumn: Scenario
+
+	partition Scoring_Scenario = m
+		mode: import
+		source = #table(type table [Scenario=text],{{"Equal Weight"},{"Business Weighted"},{"Cost Focused"},{"Operations Focused"}})
+

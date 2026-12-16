@@ -1,0 +1,153 @@
+table 'Historical Supplier Assessment'
+	lineageTag: e7fb8eba-8a9f-4112-ab9b-dd16ac50030e
+
+	column 'Supplier Key'
+		dataType: string
+		isHidden
+		lineageTag: 133fca8e-946f-4f12-afcd-8806a96a2471
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column 'Savings Rate'
+		dataType: double
+		lineageTag: b97741e7-f073-4ec0-8656-a9f6dc5626b5
+		summarizeBy: none
+		sourceColumn: Savings_Rate
+
+	column 'Average Delivery Lead Time'
+		dataType: double
+		lineageTag: f23405c8-2e24-4596-969f-439ed09282ec
+		summarizeBy: none
+		sourceColumn: Avg_Delivery_Days
+
+	column 'Defect Rate'
+		dataType: double
+		lineageTag: 009f7cc0-5c61-4daf-9a27-c59dcc1b975e
+		summarizeBy: none
+		sourceColumn: Defect_Rate
+
+	column 'Compliance Rate'
+		dataType: double
+		lineageTag: ae3118be-77da-4516-805b-1f4ba08ffdf6
+		summarizeBy: none
+		sourceColumn: Compliance_Rate
+
+	column 'Savings Score'
+		dataType: double
+		lineageTag: beb57eb4-004d-4e8f-8daa-6e03a67c6775
+		summarizeBy: none
+		sourceColumn: Savings_Score
+
+	column 'Delivery Score'
+		dataType: double
+		lineageTag: 6efbfa72-3afc-424e-80f2-ff4fab3f7438
+		summarizeBy: none
+		sourceColumn: Delivery_Score
+
+	column 'Defect Score'
+		dataType: double
+		lineageTag: f20512b4-873b-46ba-9a4f-c0ff61950a90
+		summarizeBy: none
+		sourceColumn: Defect_Score
+
+	column 'Compliance Score'
+		dataType: double
+		lineageTag: a3dad4fb-6138-40e0-9578-eece1bcb56c4
+		summarizeBy: none
+		sourceColumn: Compliance_Score
+
+	column 'Overall Score Equal'
+		dataType: double
+		lineageTag: a6c7ff38-b77e-409a-b7f0-71500c6722e5
+		summarizeBy: none
+		sourceColumn: Overall_Score_Equal
+
+	column 'Weighted Supplier Score'
+		dataType: double
+		lineageTag: d09a9bfa-ab23-434e-93f6-d5080b14317a
+		summarizeBy: none
+		sourceColumn: Overall_Score_Weighted
+
+	column 'Rank Equal'
+		dataType: int64
+		lineageTag: fe308acc-31ef-40b4-8365-3529b146a758
+		summarizeBy: none
+		sourceColumn: Rank_Equal
+
+	column 'Rank Weighted'
+		dataType: int64
+		lineageTag: 1d384eea-f25c-49a9-b1cb-30b5d76f0c06
+		summarizeBy: none
+		sourceColumn: Rank_Weighted
+
+	column 'Rank Change'
+		dataType: int64
+		lineageTag: 6aa13398-0053-47fa-a620-2c25acf1483c
+		summarizeBy: none
+		sourceColumn: Rank_Change
+
+	column 'Score Cost Focused'
+		dataType: double
+		lineageTag: 6c49b2c0-06dc-4f9c-8942-d170215aed0d
+		summarizeBy: none
+		sourceColumn: Score_Cost_Focused
+
+	column 'Rank Cost Focused'
+		dataType: int64
+		lineageTag: 2f9976c9-a084-4b90-9ec6-8d0b6fb0d4d4
+		summarizeBy: none
+		sourceColumn: Rank_Cost_Focused
+
+	column 'Score Operations Focused'
+		dataType: double
+		lineageTag: 9159dbbe-1d94-4926-af53-857e903743f9
+		summarizeBy: none
+		sourceColumn: Score_Operations_Focused
+
+	column 'Rank Operations Focused'
+		dataType: int64
+		lineageTag: 760a313c-a174-481f-9ae2-7e5aa2e30e16
+		summarizeBy: none
+		sourceColumn: Rank_Operations_Focused
+
+	column 'Score Spread'
+		dataType: double
+		lineageTag: 326478b6-0793-4c47-a6a0-eb5bd83058d2
+		summarizeBy: none
+		sourceColumn: Score_Spread
+
+	column 'Rank Sensitivity'
+		dataType: int64
+		lineageTag: c7c72d58-1442-436c-95e1-9fed44459d81
+		summarizeBy: none
+		sourceColumn: Rank_Range
+
+	column 'Key Strengths'
+		dataType: string
+		lineageTag: a9cd876c-a91d-4436-bb74-3fb63b820704
+		summarizeBy: none
+		sourceColumn: Strongest_Dimensions
+
+	column 'Improvement Areas'
+		dataType: string
+		lineageTag: a47833d3-3e9e-4817-a7ff-fdf0531ba023
+		summarizeBy: none
+		sourceColumn: Weakest_Dimensions
+
+	column 'Recommended Action'
+		dataType: string
+		lineageTag: 1bc006c4-58e4-4e8b-804c-28e3d90cd310
+		summarizeBy: none
+		sourceColumn: Management_Recommendation
+
+	partition Supplier_Performance = m
+		mode: import
+		source =
+				let
+				 Source = Csv.Document(File.Contents(DataFolder & "/MapleCore_Supplier_Performance.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				 Headers = Table.PromoteHeaders(Source),
+				 Nulls = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+				 Typed = Table.TransformColumnTypes(Nulls,{{"Supplier",type text},{"Savings_Rate",type number},{"Avg_Delivery_Days",type number},{"Defect_Rate",type number},{"Compliance_Rate",type number},{"Savings_Score",type number},{"Delivery_Score",type number},{"Defect_Score",type number},{"Compliance_Score",type number},{"Overall_Score_Equal",type number},{"Overall_Score_Weighted",type number},{"Rank_Equal",Int64.Type},{"Rank_Weighted",Int64.Type},{"Rank_Change",Int64.Type},{"Score_Cost_Focused",type number},{"Rank_Cost_Focused",Int64.Type},{"Score_Operations_Focused",type number},{"Rank_Operations_Focused",Int64.Type},{"Score_Spread",type number},{"Rank_Range",Int64.Type},{"Strongest_Dimensions",type text},{"Weakest_Dimensions",type text},{"Management_Recommendation",type text}},"en-US"),
+				 Rates = Table.TransformColumns(Typed,{{"Savings_Rate",each _ / 100, Percentage.Type},{"Defect_Rate",each _ / 100, Percentage.Type},{"Compliance_Rate",each _ / 100, Percentage.Type}})
+				in Rates
+

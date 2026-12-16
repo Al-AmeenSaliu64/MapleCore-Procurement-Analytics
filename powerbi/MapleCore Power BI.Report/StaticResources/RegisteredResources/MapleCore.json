@@ -1,0 +1,25 @@
+{
+  "name": "MapleCore",
+  "dataColors": [
+    "#386779",
+    "#9CBCC8",
+    "#7097A2",
+    "#C5DDE3",
+    "#78A996"
+  ],
+  "background": "#F9FBFC",
+  "foreground": "#203741",
+  "tableAccent": "#386779",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#203741"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#203741"
+    }
+  }
+}

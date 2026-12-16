@@ -1,0 +1,11 @@
+**/.pbi/
+**/.vercel/
+**/.env*
+**/__pycache__/
+**/.ipynb_checkpoints/
+**/node_modules/
+web/dist/
+python/generated/
+*.abf
+.DS_Store
+Thumbs.db

@@ -1,0 +1,254 @@
+table 'Procurement Measures'
+	lineageTag: b7092a15-004e-4fa2-a324-e81823d4a7f2
+
+	measure 'Total Original PO Value' = SUM('Purchase Orders'[Original PO Value])
+		formatString: "$"#,0.00
+		displayFolder: Financial
+		lineageTag: 8769fe18-d066-4502-a9ed-77dda7924cea
+
+	measure 'Total Negotiated PO Value' = SUM('Purchase Orders'[Negotiated PO Value])
+		formatString: "$"#,0.00
+		displayFolder: Financial
+		lineageTag: 4b3af40a-1f40-4977-bbb4-577602e94f91
+
+	measure 'Total Negotiated Savings' = SUM('Purchase Orders'[Negotiated Savings])
+		formatString: "$"#,0.00
+		displayFolder: Financial
+		lineageTag: dece99ed-30a2-47bf-bb82-cebb01456627
+
+	measure 'Total Purchase Orders' = COUNTROWS('Purchase Orders')
+		formatString: #,0
+		displayFolder: Financial
+		lineageTag: a88bf39b-1492-4945-8aad-d0e8ac9b0487
+
+	measure 'Overall Savings Rate' = DIVIDE([Total Negotiated Savings], [Total Original PO Value])
+		formatString: 0.00%
+		displayFolder: Financial
+		lineageTag: ff0a85fe-d6ef-422a-8eb0-c73f70bd5e25
+
+	measure 'Average PO Value' = DIVIDE([Total Original PO Value],[Total Purchase Orders])
+		formatString: "$"#,0.00
+		displayFolder: Financial
+		lineageTag: 86fe492f-7888-4da4-9aad-543399ddcee0
+
+	measure 'Average Delivery Lead Time' = AVERAGE('Purchase Orders'[Delivery Lead Time])
+		formatString: 0.00
+		displayFolder: Delivery
+		lineageTag: c0786839-0f0d-4b1f-9640-ea356bf6470b
+
+	measure 'Orders With Valid Delivery Data' = COUNT('Purchase Orders'[Delivery Lead Time])
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: e997c8f3-4c88-4eef-8c3a-80c09fdc8a6b
+
+	measure 'Delivery Data Coverage' = DIVIDE([Orders With Valid Delivery Data],[Total Purchase Orders])
+		formatString: 0.00%
+		displayFolder: Delivery
+		lineageTag: 288329a9-8eba-4847-b7e7-3e27ea2d08f0
+
+	measure 'Recorded Defective Units' = SUM('Purchase Orders'[Defective Units])
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: 344466d8-222e-4864-9175-184ce2a33caf
+
+	measure 'Orders With Known Defect Data' = COUNT('Purchase Orders'[Defective Units])
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: 275278f6-4d63-445e-b29a-406c39ce26dd
+
+	measure 'Eligible Ordered Quantity for Defect Analysis' = CALCULATE(SUM('Purchase Orders'[Quantity]),KEEPFILTERS(NOT ISBLANK('Purchase Orders'[Defective Units])))
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: db1b2f32-1396-4907-a879-0680fc9476b9
+
+	measure 'Defect Rate' = DIVIDE([Recorded Defective Units],[Eligible Ordered Quantity for Defect Analysis])
+		formatString: 0.00%
+		displayFolder: Quality
+		lineageTag: d93a7df2-07d0-4886-b512-55cb6b2fe9e2
+
+	measure 'Quality Data Coverage' = DIVIDE([Orders With Known Defect Data],[Total Purchase Orders])
+		formatString: 0.00%
+		displayFolder: Quality
+		lineageTag: 0fa4130a-9105-437e-b916-57958964b64b
+
+	measure 'Compliant Orders' = IF([Total Purchase Orders]>0,COALESCE(CALCULATE([Total Purchase Orders],KEEPFILTERS('Purchase Orders'[Compliance]="Yes")),0))
+		formatString: #,0
+		displayFolder: Compliance
+		lineageTag: dba70480-533b-48fe-b09e-721e29bea6a4
+
+	measure 'Noncompliant Orders' = [Total Purchase Orders]-[Compliant Orders]
+		formatString: #,0
+		displayFolder: Compliance
+		lineageTag: 63bf3eae-8e54-4c0b-a5b2-320bdb1a876c
+
+	measure 'Compliance Rate' = DIVIDE([Compliant Orders],[Total Purchase Orders])
+		formatString: 0.00%
+		displayFolder: Compliance
+		lineageTag: 7d1dc405-0ee6-45ac-9770-253fd07e9234
+
+	measure 'Category PO Value Share' = DIVIDE([Total Original PO Value],CALCULATE([Total Original PO Value],ALLSELECTED('Procurement Categories')))
+		formatString: 0.00%
+		displayFolder: Distribution
+		lineageTag: 2955fd91-8ae3-4621-b699-27cec800deba
+
+	measure 'Supplier PO Value Share' = DIVIDE([Total Original PO Value],CALCULATE([Total Original PO Value],ALLSELECTED('Suppliers')))
+		formatString: 0.00%
+		displayFolder: Distribution
+		lineageTag: 83012d53-6e5c-4214-bec1-de361bf58654
+
+	measure 'Supplier Concentration Within Category' = DIVIDE([Total Original PO Value],CALCULATE([Total Original PO Value],REMOVEFILTERS('Suppliers')))
+		formatString: 0.00%
+		displayFolder: Distribution
+		lineageTag: 98533b59-93a5-47ef-a1f0-cac7bf50b4b3
+
+	measure 'Purchase Order Status Share' = DIVIDE([Total Purchase Orders],CALCULATE([Total Purchase Orders],ALLSELECTED('Purchase Orders'[Order Status])))
+		formatString: 0.00%
+		displayFolder: Distribution
+		lineageTag: 381c083e-5dd8-483b-8289-76e7605c1bfd
+
+	measure 'Company Savings Rate Benchmark' = CALCULATE([Overall Savings Rate],REMOVEFILTERS('Procurement Categories'))
+		formatString: 0.00%
+		displayFolder: Benchmarks
+		lineageTag: 57500e62-290f-4221-8d8d-784082b35cad
+
+	measure 'Category Savings Rate Gap' = IF(NOT ISBLANK([Overall Savings Rate]),100*([Overall Savings Rate]-[Company Savings Rate Benchmark]))
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: Benchmarks
+		lineageTag: 6f554762-270c-4d1f-83ec-30a9db069ce9
+
+	measure 'Selected Scenario Score' = SWITCH(SELECTEDVALUE('Scoring Scenarios'[Scenario],"Business Weighted"),"Equal Weight",SELECTEDVALUE('Historical Supplier Assessment'[Overall Score Equal]),"Business Weighted",SELECTEDVALUE('Historical Supplier Assessment'[Weighted Supplier Score]),"Cost Focused",SELECTEDVALUE('Historical Supplier Assessment'[Score Cost Focused]),"Operations Focused",SELECTEDVALUE('Historical Supplier Assessment'[Score Operations Focused]))
+		formatString: 0.00
+		displayFolder: Historical assessment
+		lineageTag: 7d7bab48-bb8f-47b8-95e6-12716363f9e5
+
+	measure 'Selected Scenario Rank' = SWITCH(SELECTEDVALUE('Scoring Scenarios'[Scenario],"Business Weighted"),"Equal Weight",SELECTEDVALUE('Historical Supplier Assessment'[Rank Equal]),"Business Weighted",SELECTEDVALUE('Historical Supplier Assessment'[Rank Weighted]),"Cost Focused",SELECTEDVALUE('Historical Supplier Assessment'[Rank Cost Focused]),"Operations Focused",SELECTEDVALUE('Historical Supplier Assessment'[Rank Operations Focused]))
+		formatString: 0
+		displayFolder: Historical assessment
+		lineageTag: 74976c68-a081-43c9-b12d-e455942d8164
+
+	measure 'Supplier Strengths' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SELECTEDVALUE('Historical Supplier Assessment'[Key Strengths]))
+		displayFolder: Historical assessment
+		lineageTag: d3655e22-0e9c-4455-a485-9b54b2bba7c4
+
+	measure 'Supplier Weaknesses' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SELECTEDVALUE('Historical Supplier Assessment'[Improvement Areas]))
+		displayFolder: Historical assessment
+		lineageTag: 5d5b6ad9-5424-4be2-a74f-788c13cde2a9
+
+	measure 'Supplier Score Spread' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SELECTEDVALUE('Historical Supplier Assessment'[Score Spread]))
+		formatString: 0.00
+		displayFolder: Historical assessment
+		lineageTag: 4b8c4091-0e03-49bd-813a-3bb5baf0e641
+
+	measure 'Supplier Rank Range' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SELECTEDVALUE('Historical Supplier Assessment'[Rank Sensitivity]))
+		formatString: 0
+		displayFolder: Historical assessment
+		lineageTag: 42f0b9c2-55d7-47a3-abf8-04193a45d808
+
+	measure 'Supplier Management Recommendation' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SUBSTITUTE(SELECTEDVALUE('Historical Supplier Assessment'[Recommended Action]),"_"," "))
+		displayFolder: Historical assessment
+		lineageTag: e3fa6e5d-7d30-4b56-be76-6ce17a7293f8
+
+	measure 'Supplier profile' = IF(HASONEVALUE('Suppliers'[Supplier Key]),SELECTEDVALUE('Suppliers'[Supplier]) & "  ·  Rank " & [Selected Scenario Rank] & "  ·  Score " & FORMAT([Selected Scenario Score],"0.00") & UNICHAR(10) & "Strength: " & [Supplier Strengths] & "   |   Review: " & [Supplier Weaknesses] & UNICHAR(10) & [Supplier Management Recommendation],"Select one supplier bar to compare its strengths and improvement areas. Alpha ranks first in all four scenarios. Beta moves from fourth to second under cost-focused weights.")
+		displayFolder: Historical assessment
+		lineageTag: f19713c1-22ec-4fe5-904c-5fe277f06366
+
+	measure 'Scenario weights' = SWITCH(SELECTEDVALUE('Scoring Scenarios'[Scenario],"Business Weighted"),"Equal Weight","25% · 25% · 25% · 25%","Cost Focused","50% · 20% · 15% · 15%","Operations Focused","15% · 20% · 40% · 25%","25% · 15% · 35% · 25%")
+		displayFolder: Historical assessment
+		lineageTag: f045f344-9129-44d3-9b56-4b9e81ba69d5
+
+	measure 'Share of All Categories' = DIVIDE([Total Original PO Value],CALCULATE([Total Original PO Value],REMOVEFILTERS('Procurement Categories')))
+		formatString: 0.00%
+		displayFolder: Detail analysis
+		lineageTag: d32c218e-d5de-4339-b751-c3e376f5e8b1
+
+	measure 'Supplier in View' = SELECTEDVALUE('Suppliers'[Supplier],"All suppliers")
+		displayFolder: Detail analysis
+		lineageTag: 020c4aba-dbe8-47d2-9cfc-23d95303f7bc
+
+	measure 'Category in View' = SELECTEDVALUE('Procurement Categories'[Procurement Category],"All categories")
+		displayFolder: Detail analysis
+		lineageTag: f6c35c2f-2d63-4f49-9eda-2e5790cdac18
+
+	measure 'Reporting Context' = IF([Total Purchase Orders]>0,FORMAT(MIN('Purchase Orders'[Order Date]),"dd MMM yyyy") & " – " & FORMAT(MAX('Purchase Orders'[Order Date]),"dd MMM yyyy") & "  ·  " & FORMAT([Total Purchase Orders],"#,0") & " orders  ·  " & SELECTEDVALUE('Purchase Orders'[Order Status],"Multiple statuses"),"No matching orders")
+		displayFolder: Detail analysis
+		lineageTag: 69935147-9753-4156-8410-af17dcd801d7
+
+	measure 'Weighted Score' = IF(HASONEVALUE('Suppliers'[Supplier]),SELECTEDVALUE('Historical Supplier Assessment'[Weighted Supplier Score]))
+		formatString: 0.00
+		displayFolder: Detail analysis
+		lineageTag: ecb4a571-7c95-411d-9fd1-97f09d2766e4
+
+	measure 'Category Leader' = VAR pool = CALCULATETABLE(ADDCOLUMNS(VALUES('Suppliers'[Supplier]),"@amount",[Total Original PO Value]),REMOVEFILTERS('Suppliers')) VAR best = TOPN(1,pool,[@amount],DESC) VAR baseValue = CALCULATE([Total Original PO Value],REMOVEFILTERS('Suppliers')) RETURN IF(baseValue>0,CONCATENATEX(best,'Suppliers'[Supplier] & "  " & FORMAT(DIVIDE([@amount],baseValue),"0.00%"),", "))
+		displayFolder: Detail analysis
+		lineageTag: cbd1e9be-b350-49ed-9b42-03e3b9a7d009
+
+	measure 'Commercial Review' = VAR delta = [Category Savings Rate Gap] RETURN IF(NOT ISBLANK(delta),[Category in View] & "  ·  " & FORMAT(delta,"+0.00;-0.00;0.00") & " pp. " & IF(delta<0,"Review contract terms and purchase mix against comparable categories.","Compare supplier performance before extending current terms."))
+		displayFolder: Detail analysis
+		lineageTag: 7e97515c-d402-4271-8a5a-29d3a417f3d5
+
+	measure 'Supplier Brief' = [Supplier profile] & IF(HASONEVALUE('Suppliers'[Supplier]),UNICHAR(10) & "Business score  " & FORMAT([Weighted Score],"0.00") & "   ·   Rank range  " & [Supplier Rank Range])
+		displayFolder: Detail analysis
+		lineageTag: 4e733dc0-0c48-418d-a1a1-bcbd772e5e50
+
+	measure 'Order Date Display' = SELECTEDVALUE('Purchase Orders'[Order Date])
+		formatString: dd MMM yyyy
+		displayFolder: Detail analysis
+		lineageTag: 4ee05c9f-e1b4-421e-8428-3ecf0dcb0619
+
+	measure 'Delivery Date Display' = SELECTEDVALUE('Purchase Orders'[Delivery Date])
+		formatString: dd MMM yyyy
+		displayFolder: Detail analysis
+		lineageTag: a453a3a7-9099-4c0f-93d6-78634d5e0582
+
+	measure 'Original Unit Price' = SELECTEDVALUE('Purchase Orders'[Unit Price])
+		formatString: "$"#,0.00
+		displayFolder: Detail analysis
+		lineageTag: f93e8142-2d9a-44fc-a27e-dc64fb87311a
+
+	measure 'Negotiated Unit Price' = SELECTEDVALUE('Purchase Orders'[Negotiated Price])
+		formatString: "$"#,0.00
+		displayFolder: Detail analysis
+		lineageTag: fe90dc6b-b9df-4ee9-a433-3a2c30bb9a0a
+
+	measure 'Ordered Units' = SELECTEDVALUE('Purchase Orders'[Quantity])
+		formatString: #,0
+		displayFolder: Detail analysis
+		lineageTag: 87b1b7d1-cf2c-425f-b2dc-a2e811372488
+
+	measure 'Defects Recorded' = SELECTEDVALUE('Purchase Orders'[Defective Units])
+		formatString: #,0
+		displayFolder: Detail analysis
+		lineageTag: 6110986e-fedf-40d7-83b1-b07bc76a0269
+
+	measure 'Lead Days' = SELECTEDVALUE('Purchase Orders'[Delivery Lead Time])
+		formatString: #,0
+		displayFolder: Detail analysis
+		lineageTag: 01570a80-4d0d-43e8-b9b3-9fc3d38be669
+
+	measure 'Overall Savings Rate Tone' = VAR v = [Overall Savings Rate] VAR avgValue = CALCULATE([Overall Savings Rate],REMOVEFILTERS('Suppliers')) RETURN IF(ISBLANK(v),"#FFFFFF",IF(v=avgValue,"#F9FBFC",IF(v>avgValue,"#D2E9E6","#F6E9D4")))
+		displayFolder: Detail analysis
+		lineageTag: ebbe971a-866a-4df5-a258-f29d37d073b1
+
+	measure 'Average Delivery Lead Time Tone' = VAR v = [Average Delivery Lead Time] VAR avgValue = CALCULATE([Average Delivery Lead Time],REMOVEFILTERS('Suppliers')) RETURN IF(ISBLANK(v),"#FFFFFF",IF(v=avgValue,"#F9FBFC",IF(v<avgValue,"#D2E9E6","#F6E9D4")))
+		displayFolder: Detail analysis
+		lineageTag: 55fe31da-2fea-44f4-9008-16bd390a8fb8
+
+	measure 'Defect Rate Tone' = VAR v = [Defect Rate] VAR avgValue = CALCULATE([Defect Rate],REMOVEFILTERS('Suppliers')) RETURN IF(ISBLANK(v),"#FFFFFF",IF(v=avgValue,"#F9FBFC",IF(v<avgValue,"#D2E9E6","#F6E9D4")))
+		displayFolder: Detail analysis
+		lineageTag: 560abba2-a640-494f-ba40-1f0464466570
+
+	measure 'Compliance Rate Tone' = VAR v = [Compliance Rate] VAR avgValue = CALCULATE([Compliance Rate],REMOVEFILTERS('Suppliers')) RETURN IF(ISBLANK(v),"#FFFFFF",IF(v=avgValue,"#F9FBFC",IF(v>avgValue,"#D2E9E6","#F6E9D4")))
+		displayFolder: Detail analysis
+		lineageTag: 17c4611f-a030-44aa-b303-0dce770761e1
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 2124ecee-4576-42f5-9ef1-abc3a3647ca2
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition 'Procurement Measures' = m
+		mode: import
+		source = #table(type table [Placeholder=Int64.Type],{{1}})
+
